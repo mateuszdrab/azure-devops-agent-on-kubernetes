@@ -8,7 +8,8 @@ on:
       docker-tag: 
         description: 'Docker tag'
         required: true
-
+  schedule:
+    - cron: "0 0 * * 1"  
     
 env:
   DOCKER_REPO_TAG: "ghcr.io/${{ github.repository_owner }}/azure-devops-agent:${{ github.event.inputs.docker-tag }}"
