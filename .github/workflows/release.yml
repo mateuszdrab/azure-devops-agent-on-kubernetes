@@ -4,16 +4,15 @@ on:
     inputs: 
       version: 
         description: 'Release tag without v'
-        required: true
+        required: false
       docker-tag: 
         description: 'Docker tag'
-        required: true
+        required: false
   schedule:
     - cron: "0 0 * * 1"  
     
 env:
-  DOCKER_REPO_TAG: "ghcr.io/${{ github.repository_owner }}/azure-devops-agent:${{ github.event.inputs.docker-tag }}"
-
+  DOCKER_REPO_TAG: "ghcr.io/${{ github.repository_owner }}/azure-devops-agent:${{ github.event_name == 'schedule' && 'latest' || github.event.inputs.docker-tag }}"
 
 jobs:
   validate:
@@ -39,6 +38,7 @@ jobs:
         tags: ${{ env.DOCKER_REPO_TAG }}
 
   release:
+    # Keep the existing release steps
     runs-on: ubuntu-latest
     needs: [validate]
     if: success('validate')
@@ -70,8 +70,9 @@ jobs:
         path: chart/*.tgz
 
     - name: create_github_release
+      if:  inputs.version
       uses: softprops/action-gh-release@v2
-      with:
+      with: 
         files: |
           chart/*.tgz
         token: ${{ secrets.GITHUB_TOKEN }}
